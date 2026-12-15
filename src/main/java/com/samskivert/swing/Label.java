@@ -518,6 +518,13 @@ public class Label implements SwingConstants, LabelStyleConstants
             return;
         }
 
+        // draw with the antialiasing we were laid out with (see layout()), rather than whatever
+        // the supplied context has: text measured in one mode and drawn in another is spaced
+        // wrongly, and the platform's default can be subpixel (LCD) antialiasing, which some
+        // fonts loaded from a file draw garbled on macOS
+        Object oalias = SwingUtil.getDefaultTextAntialiasing() ?
+            SwingUtil.activateAntiAliasing(gfx) : null;
+
         Color old = gfx.getColor();
         if (_textColor != null) {
             gfx.setColor(_textColor);
@@ -603,6 +610,7 @@ public class Label implements SwingConstants, LabelStyleConstants
         }
 
         gfx.setColor(old);
+        SwingUtil.restoreAntiAliasing(gfx, oalias);
     }
 
     /**
